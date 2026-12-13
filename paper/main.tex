@@ -1,0 +1,658 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdftitle={Complete Resolution of the Chavez and Sheng Diagonal Stability Conjecture},pdfauthor={Lluis Eriksson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\DeltaSimp}{\Delta_{n-1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\title{\textbf{Complete Resolution of the Ch\'avez and Sheng Diagonal Stability Conjecture, Exact Sharp Even-Order Khintchine Constants, and Kurtosis Phase Transitions}}
+\author{Llu\'is Eriksson\thanks{Eriksson Lab, AI Research Registry (\url{https://airr.science}). Companion MIT repository with zero-float exact-$\Q$ certificates, 50-digit \texttt{mpmath} checks, adversarial \texttt{pytest} suite, and pure-\texttt{Init} Lean~4.36.0 proofs: \url{https://github.com/lluiseriksson/chavez-sheng-diagonal-stability}.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve the diagonal stability conjecture posed by Ch\'avez and Sheng (arXiv:2606.19313, Conjecture~5.1) for weighted sums $S_a = \sum_{k=1}^n a_k X_k$ of independent copies of a symmetric random variable $X$ with $\sum_{k=1}^n a_k^2 = 1$ at every even order $p = 2q \ge 4$ and in every dimension $n \ge 2$, and we also settle their stability question for standard exponentials (Section~5.2). Let $r_k(X) = k!\,\E[X^{2k}]/(2k)!$, $Y_n = n^{-1/2}\sum_{k=1}^n X_k$, and let $C_{2q,n}^*(X)$ and $C_{2q}^*(X) = \inf_{n\ge 2} C_{2q,n}^*(X)$ denote the sharp $n$-dimensional and $n$-uniform quadratic diagonal stability constants.
+
+First, for every symmetric law $X$ whose sequence $(r_k)_{k=0}^q$ is log-concave (respectively, log-convex), we prove the exact equivalence $C_{2q}^*(X) > 0 \iff r_2 \neq r_1^2$ (nonzero excess kurtosis $\kappa_4(X) \neq 0$). We refute the unqualified conjecture in both regimes by constructing explicit realizable zero-kurtosis laws: the lazy Rademacher law $X_{\mathrm{LC}}$ ($\Prob(X_{\mathrm{LC}} = \pm\sqrt{3}) = 1/6$, $\Prob(X_{\mathrm{LC}} = 0) = 2/3$) and the exact rational Rademacher and Laplace mixture $X_{\mathrm{LV}}$ ($4/5$ mass on $\pm\sqrt{9/10}$ and $1/5$ mass on $\mathrm{Laplace}(\sqrt{7/10})$), both strictly log-monotone from $k \ge 2$ yet satisfying $C_{2q,n}^*(X) = \Theta(1/n) \to 0$ for all $q \ge 3$. Whenever $r_j = r_1^j$ for $j < s$ and $r_s \neq r_1^s$ ($2 \le s \le q$), we prove $C_{2q,n}^*(X) = \Theta(n^{-(s-2)})$ and restore $n$-uniform stability for all $2 \le s \le q$ via an exact pairwise Robin-Hood transfer telescoping inequality in the $s$-th order deficit $\sum_{k=1}^n (a_k^{2s} - n^{1-s})$.
+
+Second, for every log-convex law $X$ with kurtosis ratio $\rho = r_2/r_1^2 > 1$, we establish the universal sharp bound $C_{2q}^*(X) \ge \min\{1, (\rho/2)^{q-2}\} H_{2q,\infty}(X)$ with $H_{2q,\infty}(X) = \frac{(2q)!}{2(q-2)!} r_1^{q-2}(r_2 - r_1^2)$, proving exactness on both sides of the sharp phase transition $\rho_c = 2$ ($\kappa_4 = 3\sigma^4$): equality holds for every law with $\rho \ge 2$ (including symmetric Laplace) and for Bernoulli and Gaussian scale mixtures across $\rho \in (1, 2)$. As an immediate consequence, complete homogeneous symmetric polynomials satisfy $h_q(x) - h_q(u_n) \ge \frac{1}{2(q-2)!}\norm{x - u_n}_2^2$ and i.i.d.\ standard exponentials satisfy $\E[(\sum_k x_k E_k)^q] - \E[(n^{-1}\sum_k E_k)^q] \ge \frac{q(q-1)}{2}\norm{x - u_n}_2^2$ with exact sharp constants for all $q \ge 2$ and $n \ge 2$; for signed weights $a \in S^{n-1}$ at $p = 4$, we prove the exact sharp stability bound $\E[(\sum_k a_k E_k)^4] \ge 3 + \frac{10}{3}\sum_k a_k^4$ (and $3 + 6\sum_k a_k^4$ when $\sum_k a_k = 0$).
+
+Third, for Rademacher sums we prove via pairwise $u = h^2$ convexity reduction and $3$-sparse Schur-concavity telescoping that $C_{2q}^*(\eps) = 2^q - 2$ for every even integer $p = 2q \ge 4$, improving Jakimiuk's (2025) bound $C_{2q}^{\mathrm{Jak}} \sim q^4 2^{-q}$ by an exponential factor of order $4^q/q^4$. Fourth, at $p = 6$ we determine $C_{6,n}^*(X)$ and $C_6^*(X)$ in closed form for every symmetric random variable $X$ via a sharp simplex cubic and quadratic range lemma, revealing an exact extremizer transition at $\kappa_6(X) = 0$. Fifth, for lazy Rademacher laws $X_p$ ($p \in (1/3, 1]$), we prove the pairwise convexity reduction for all $q \ge 2$ and determine the exact sharp formula $C_{2q}^*(X_p) = \min\{V_{2q,2}(X_p), H_{2q,\infty}(X_p)\}$ for $p_{\mathrm{ord}} \in \{6, 8\}$ with exact algebraic thresholds $p_c(6) = (15+\sqrt{105})/60$ and $p_c(8) = 1/u_*$ ($u_*^3 - 9u_*^2 - 120u_* + 360 = 0$). All core algebraic, combinatorial, and sum-of-squares certificates are verified across five layers, including a zero-float exact-$\Q$ AST verifier, 50-digit arithmetic, adversarial tests, and 23 constructive pure-\texttt{Init} Lean~4.36.0 theorems.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $X$ be a symmetric real-valued random variable with finite variance $\sigma^2 = \E[X^2] > 0$, and let $X_1, \dots, X_n$ be independent copies of $X$. For a unit weight vector $a = (a_1, \dots, a_n) \in S^{n-1} = \{a \in \R^n : \sum_{k=1}^n a_k^2 = 1\}$, denote the weighted sum and the normalized diagonal average by
+\[
+S_a := \sum_{k=1}^n a_k X_k, \qquad Y_n := \frac{1}{\sqrt{n}}\sum_{k=1}^n X_k.
+\]
+Classical Khintchine inequalities~\cite{Khintchine1923,Haagerup1981} compare $\norm{S_a}_p = (\E|S_a|^p)^{1/p}$ with $\norm{S_a}_2 = \sigma$. Over the past decade, quantitative stability versions of Khintchine inequalities, which augment the optimal bound by an explicit deficit measuring the distance of $a$ from the extremizers, have attracted intense interest~\cite{DDS2016,EskenazisNayarTkocz2018,Jakimiuk2025,ChavezSheng2026}. In particular, Jakimiuk~\cite{Jakimiuk2025} established a diagonal stability inequality for Rademacher sums ($X = \eps \in \{-1, +1\}$ uniformly) for all real $p \ge 4$:
+\begin{equation}\label{eq:jakimiuk}
+\E\left|\sum_{k=1}^n a_k \eps_k\right|^p \le \E\left|\frac{1}{\sqrt{n}}\sum_{k=1}^n \eps_k\right|^p - C_p \sum_{k=1}^n \left(a_k^2 - \frac{1}{n}\right)^2,
+\end{equation}
+with explicit constants $C_4 = 2$ and $C_p = 2^{(4-p)/2} \frac{3p(p-1)(p-2)(p-3)}{128}$ for $p \ge 6$ (ignoring an additional factor $1/4$ from large-coordinate cases), which decay exponentially to $0$ as $p \to \infty$.
+
+Recently, Ch\'avez and Sheng~\cite{ChavezSheng2026} unified sharp even-order Khintchine inequalities beyond the Rademacher setting through the normalized even-moment sequence
+\begin{equation}\label{eq:rk-def}
+r_k = r_k(X) := \frac{k!}{(2k)!}\,\E[X^{2k}] \qquad (k \ge 0),
+\end{equation}
+so that $r_0 = 1$, $r_1 = \sigma^2/2$, and $r_k = r_1^k$ identically for centered Gaussian random variables. They proved that if $(r_k)$ is log-concave ($r_k^2 \ge r_{k-1} r_{k+1}$ for all $k \ge 1$), then the map $x = (a_1^2, \dots, a_n^2) \mapsto \E[S_a^{2q}]$ is Schur-concave on the simplex $\DeltaSimp = \{x \in \R_{\ge 0}^n : \sum_{k=1}^n x_k = 1\}$ for every integer $q \ge 1$, whereas if $(r_k)$ is log-convex ($r_k^2 \le r_{k-1} r_{k+1}$), it is Schur-convex~\cite[Theorem~1.5]{ChavezSheng2026}. Motivated by~\eqref{eq:jakimiuk}, Ch\'avez and Sheng formulated the following open problem~\cite[Conjecture~5.1]{ChavezSheng2026}: for every even integer $p = 2q \ge 2$ and every symmetric $X$, there exist positive constants $C_p > 0$ such that
+\begin{align}
+\norm{S_a}_p^p &\le \norm{Y_n}_p^p - C_p \sum_{k=1}^n \left(a_k^2 - \frac{1}{n}\right)^2 && \text{if } (r_k) \text{ is log-concave}, \label{eq:cs-lc} \\
+\norm{S_a}_p^p &\ge \norm{Y_n}_p^p + C_p \sum_{k=1}^n \left(a_k^2 - \frac{1}{n}\right)^2 && \text{if } (r_k) \text{ is log-convex}. \label{eq:cs-lv}
+\end{align}
+In~\cite[Section~5.2]{ChavezSheng2026}, they further posed the problem of establishing stability versions of the sharp moment inequalities of Brazitikos, Tang, and Tkocz~\cite{BrazitikosTangTkocz2026} for i.i.d.\ standard exponential random variables $E_1, \dots, E_n \sim \mathrm{Exp}(1)$.
+
+\subsection{Notation and Sharp Constants}
+
+Write $u_n = (1/n, \dots, 1/n) \in \DeltaSimp$ for the uniform point, $e_1 = (1, 0, \dots, 0)$ for a coordinate vertex, and $u_k = (1/k, \dots, 1/k, 0, \dots, 0) \in \DeltaSimp$ ($1 \le k \le n$) for the $k$-uniform vector. Since $X$ is symmetric, the $2q$-th moment depends only on $x = (a_1^2, \dots, a_n^2) \in \DeltaSimp$, and we set
+\begin{equation}\label{eq:Fq-def}
+F_q(x) = F_q(x; X) := \E\left[\left(\sum_{k=1}^n \sqrt{x_k}\, X_k\right)^{2q}\right] = (2q)!\,[z^q]\prod_{k=1}^n G(z x_k), \quad G(w) := \sum_{j=0}^q \frac{r_j}{j!} w^j.
+\end{equation}
+Notice that $\sum_{k=1}^n (a_k^2 - 1/n)^2 = \norm{x - u_n}_2^2 = \sum_{k=1}^n x_k^2 - 1/n$. For every integer $q \ge 2$ and $n \ge 2$, define the sharp $n$-dimensional and $n$-uniform diagonal stability constants
+\begin{equation}\label{eq:Cstar-def}
+C_{2q,n}^*(X) := \inf_{x \in \DeltaSimp \setminus \{u_n\}} \frac{\left|F_q(u_n; X) - F_q(x; X)\right|}{\norm{x - u_n}_2^2}, \qquad C_{2q}^*(X) := \inf_{n \ge 2} C_{2q,n}^*(X).
+\end{equation}
+Denote the fourth and sixth cumulants of $X$ by
+\begin{align*}
+\kappa_4(X) &:= \E[X^4] - 3\sigma^4 = 12(r_2 - r_1^2), \\
+\kappa_6(X) &:= \E[X^6] - 15\E[X^4]\sigma^2 + 30\sigma^6 = 120(r_3 - 3r_1 r_2 + 2r_1^3),
+\end{align*}
+the kurtosis ratio by $\rho(X) := r_2/r_1^2 = \E[X^4]/(3\sigma^4)$, and the asymptotic Gaussian-limit diagonal Hessian constant by
+\begin{equation}\label{eq:Hinf-def}
+H_{2q,\infty}(X) := \frac{(2q)!}{2(q-2)!}\, r_1^{q-2} |r_2 - r_1^2|.
+\end{equation}
+Notice that for $p = 2$ ($q = 1$), $F_1(x) = 2 r_1 \sum_{k=1}^n x_k = 2 r_1$ is identically constant on $\DeltaSimp$, so nontrivial diagonal stability begins at $p = 4$ ($q = 2$), where $F_2(x) - F_2(u_n) = 12(r_2 - r_1^2)\norm{x - u_n}_2^2$ is an exact identity with $C_{4,n}^*(X) = C_4^*(X) = 12|r_2 - r_1^2| = H_{4,\infty}(X)$.
+
+\subsection{Statements of the Five Main Theorems}
+
+\begin{theorem}[Complete Resolution and Excess-Kurtosis Trichotomy for Ch\'avez and Sheng Conjecture~5.1]\label{thm:main1}
+Let $p = 2q \ge 4$ be an even integer, and let $X$ be a symmetric random variable with $\E[X^{2q}] < \infty$ and $\E[X^2] = 2 r_1 > 0$. Assume that $(r_k)_{k=0}^q$ is log-concave (respectively, log-convex).
+\begin{enumerate}
+\item[(a)] \emph{Exact characterization.} An $n$-uniform diagonal stability constant $C_{2q}^*(X) > 0$ satisfying~\eqref{eq:cs-lc} (respectively,~\eqref{eq:cs-lv}) for all $n \ge 2$ exists if and only if $r_2 < r_1^2$ (respectively, $r_2 > r_1^2$), equivalently $\kappa_4(X) \neq 0$.
+\item[(b)] \emph{Refutation of the unqualified conjecture in both regimes and higher-order collapse.} Without the strict kurtosis condition $r_2 \neq r_1^2$, Conjecture~5.1 fails for every $q \ge 3$ in both classes, even for strictly non-Gaussian laws:
+\begin{itemize}
+\item The lazy Rademacher variable $X_{\mathrm{LC}}$ with $\Prob(X_{\mathrm{LC}} = \pm\sqrt{3}) = 1/6$ and $\Prob(X_{\mathrm{LC}} = 0) = 2/3$ has $r_k(X_{\mathrm{LC}}) = k!\,3^{k-1}/(2k)!$ ($k \ge 1$), which is log-concave for all $k \ge 0$ and strictly log-concave for all $k \ge 2$, yet satisfies $r_2 = r_1^2 = 1/4$ and $C_{2q,n}^*(X_{\mathrm{LC}}) = \Theta(1/n) \to 0$.
+\item The Rademacher and Laplace mixture $X_{\mathrm{LV}}$ placing probability $4/5$ equally on $\pm\sqrt{9/10}$ and probability $1/5$ on $\mathrm{Laplace}(\sqrt{7/10})$ has $r_k(X_{\mathrm{LV}}) = \frac{4}{5}\frac{k!}{(2k)!}(\frac{9}{10})^k + \frac{1}{5} k! (\frac{7}{10})^k$ ($k \ge 1$), which is log-convex for all $k \ge 0$ and strictly log-convex for all $k \ge 2$, yet satisfies $r_2 = r_1^2 = 1/4$ and $C_{2q,n}^*(X_{\mathrm{LV}}) = \Theta(1/n) \to 0$.
+\end{itemize}
+More generally, if $r_j = r_1^j$ for all $0 \le j < s$ and $r_s \neq r_1^s$ for some integer $s \in \{2, \dots, q\}$, then $C_{2q,n}^*(X) = \Theta(n^{-(s-2)})$.
+\item[(c)] \emph{Unified $s$-th order Robin-Hood stability theorem.} Suppose $r_j = r_1^j$ for $0 \le j < s$ and $r_s \neq r_1^s$ ($2 \le s \le q$). Define the strictly positive, $n$-independent constants
+\begin{align*}
+C_{2q}^{(s),\mathrm{LC}}(X) &:= \frac{(2q)!}{s(s-1)(q-s)!\,(s-2)!\,\binom{q-2}{s-2}}\,\min_{s \le m \le q} \frac{r_{q-m}(r_1 r_{m-1} - r_m)}{2^{m-s}}, \\
+C_{2q}^{(s),\mathrm{LV}}(X) &:= \frac{(2q)!}{s(s-1)(q-s)!\,(s-2)!\,\binom{q-2}{s-2}}\,\min_{s \le m \le q} \frac{r_1^{q-m}(r_m - r_1 r_{m-1})}{2^{m-s}}.
+\end{align*}
+Then for every $n \ge 2$ and every $a \in S^{n-1}$,
+\begin{align*}
+\norm{S_a}_{2q}^{2q} &\le \norm{Y_n}_{2q}^{2q} - C_{2q}^{(s),\mathrm{LC}}(X) \sum_{k=1}^n \left(a_k^{2s} - \frac{1}{n^{s-1}}\right) && \text{(log-concave)}, \\
+\norm{S_a}_{2q}^{2q} &\ge \norm{Y_n}_{2q}^{2q} + C_{2q}^{(s),\mathrm{LV}}(X) \sum_{k=1}^n \left(a_k^{2s} - \frac{1}{n^{s-1}}\right) && \text{(log-convex)}.
+\end{align*}
+In particular, setting $s = 2$ proves~\eqref{eq:cs-lc} and~\eqref{eq:cs-lv} whenever $r_2 \neq r_1^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal Sharp Log-Convex Constant, Kurtosis Phase Transition at $\rho_c = 2$, and Standard Exponentials]\label{thm:main2}
+Let $q \ge 2$ and $n \ge 2$ be integers.
+\begin{enumerate}
+\item[(a)] \emph{Universal log-convex bound.} For every symmetric random variable $X$ with log-convex $(r_k)_{k=0}^q$ and kurtosis ratio $\rho = r_2/r_1^2 > 1$,
+\begin{equation}\label{eq:lv-sharp}
+C_{2q}^*(X) \ge \min\!\left\{1,\ \left(\frac{\rho}{2}\right)^{q-2}\right\} H_{2q,\infty}(X).
+\end{equation}
+\item[(b)] \emph{Exact sharpness across the phase transition $\rho_c = 2$.}
+\begin{itemize}
+\item If $\rho \ge 2$ (equivalently $\kappa_4(X) \ge 3\sigma^4$, including the symmetric Laplace law at $\rho = 2$), then~\eqref{eq:lv-sharp} is exact: $C_{2q}^*(X) = H_{2q,\infty}(X)$, attained asymptotically on the diagonal as $n \to \infty$.
+\item If $\rho \in (1, 2)$, let $p = 1/\rho \in (1/2, 1)$ and let $X_p^{\mathrm{BG}} = \sqrt{W_p}\, G$ be the Bernoulli and Gaussian scale mixture with $G \sim \mathcal{N}(0, 1)$ independent of $W_p \in \{0, 1/p\}$, $\Prob(W_p = 1/p) = p$. Then $(r_k(X_p^{\mathrm{BG}}))$ is log-convex with ratio $\rho$, and~\eqref{eq:lv-sharp} is exact: $C_{2q}^*(X_p^{\mathrm{BG}}) = (\rho/2)^{q-2} H_{2q,\infty}(X_p^{\mathrm{BG}}) = H_{2q,2}(X_p^{\mathrm{BG}})$, attained locally at $n = 2$, $x = (1/2, 1/2)$.
+\end{itemize}
+\item[(c)] \emph{Complete homogeneous symmetric polynomials and standard exponentials (Ch\'avez and Sheng Section~5.2).} Let $h_q(x) = \sum_{k_1+\dots+k_n=q} x_1^{k_1}\cdots x_n^{k_n}$ and let $E_1, \dots, E_n \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Exp}(1)$. For every $q \ge 2$, $n \ge 2$, and $x \in \DeltaSimp$,
+\begin{align}
+h_q(x) - h_q(u_n) &\ge \frac{1}{2(q-2)!}\sum_{k=1}^n \left(x_k - \frac{1}{n}\right)^2, \label{eq:hq-sharp} \\
+\E\left[\left(\sum_{k=1}^n x_k E_k\right)^q\right] - \E\left[\left(\frac{1}{n}\sum_{k=1}^n E_k\right)^q\right] &\ge \frac{q(q-1)}{2}\sum_{k=1}^n \left(x_k - \frac{1}{n}\right)^2, \label{eq:exp-pos-sharp}
+\end{align}
+and both constants $\frac{1}{2(q-2)!}$ and $\frac{q(q-1)}{2}$ are exact (attained as $n \to \infty$). Moreover, for arbitrary signed weights $a \in S^{n-1}$ at $p = 4$ (the fourth-moment regime of~\cite{BrazitikosTangTkocz2026}),
+\begin{equation}\label{eq:exp-signed-p4}
+\E\left[\left(\sum_{k=1}^n a_k E_k\right)^4\right] \ge 3 + \frac{10}{3}\sum_{k=1}^n a_k^4,
+\end{equation}
+and when $\sum_{k=1}^n a_k = 0$ one has the exact identity $\E[(\sum_k a_k E_k)^4] = 3 + 6\sum_{k=1}^n a_k^4$. The constant $10/3$ in~\eqref{eq:exp-signed-p4} is exact over all $n \ge 2$ and $a \in S^{n-1}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Sharp $n$-Uniform Rademacher Diagonal Stability Constant]\label{thm:main3}
+Let $\eps_1, \dots, \eps_n$ be i.i.d.\ Rademacher random variables ($\Prob(\eps_k = \pm 1) = 1/2$). For every even integer $p = 2q \ge 4$, every $n \ge 2$, and every $a \in S^{n-1}$,
+\begin{equation}\label{eq:rad-sharp}
+\E\left[\left(\sum_{k=1}^n a_k \eps_k\right)^{2q}\right] \le \E\left[\left(\frac{1}{\sqrt{n}}\sum_{k=1}^n \eps_k\right)^{2q}\right] - \left(2^q - 2\right)\sum_{k=1}^n \left(a_k^2 - \frac{1}{n}\right)^2.
+\end{equation}
+The constant $C_{2q}^*(\eps) = 2^q - 2$ is exact for every $q \ge 2$ and is uniquely attained (for $q \ge 3$) at $n = 2$ and the coordinate vectors $a = \pm e_1, \pm e_2$.
+\end{theorem}
+
+\begin{theorem}[Complete Closed-Form Constants at $p = 6$ for All Symmetric Laws]\label{thm:main4}
+Let $n \ge 2$.
+\begin{enumerate}
+\item[(a)] \emph{Exact simplex cubic and quadratic range.} For every $x \in \DeltaSimp \setminus \{u_n\}$,
+\begin{equation}\label{eq:simplex-range}
+\frac{2n - 1}{n(n-1)} \le \frac{\sum_{k=1}^n x_k^3 - 1/n^2}{\sum_{k=1}^n x_k^2 - 1/n} \le 1 + \frac{1}{n}.
+\end{equation}
+For $n \ge 3$, equality holds on the left if and only if $x$ is a permutation of $u_{n-1}$, and on the right if and only if $x$ is a coordinate vertex $e_j$.
+\item[(b)] \emph{Exact $p = 6$ diagonal stability constants.} Let $X$ be any symmetric random variable with $\E[X^6] < \infty$ (without assuming log-concavity or log-convexity) and $\sigma^2 = \E[X^2]$. Then
+\[
+F_3(x; X) - F_3(u_n; X) = 15\sigma^2 \kappa_4(X)\norm{x - u_n}_2^2 + \kappa_6(X)\left(\sum_{k=1}^n x_k^3 - \frac{1}{n^2}\right).
+\]
+Consequently:
+\begin{itemize}
+\item Whenever $F_3(u_n; X) \ge F_3(x; X)$ on $\DeltaSimp$ (in particular, for every log-concave $(r_k)$), the exact sharp $n$-dimensional constant is
+\[
+C_{6,n}^*(X) = \begin{cases}
+-15\sigma^2 \kappa_4(X) - \left(1 + \frac{1}{n}\right)\kappa_6(X) & \text{if } \kappa_6(X) \ge 0,\\[4pt]
+-15\sigma^2 \kappa_4(X) - \frac{2n-1}{n(n-1)}\kappa_6(X) & \text{if } \kappa_6(X) < 0,
+\end{cases}
+\]
+and therefore $C_6^*(X) = \min\big\{-15\sigma^2 \kappa_4(X) - \frac{3}{2}\kappa_6(X),\ -15\sigma^2 \kappa_4(X)\big\}$.
+\item Whenever $F_3(x; X) \ge F_3(u_n; X)$ on $\DeltaSimp$ (in particular, for every log-convex $(r_k)$), the exact sharp $n$-dimensional constant is
+\[
+C_{6,n}^*(X) = \begin{cases}
+15\sigma^2 \kappa_4(X) + \frac{2n-1}{n(n-1)}\kappa_6(X) & \text{if } \kappa_6(X) \ge 0,\\[4pt]
+15\sigma^2 \kappa_4(X) + \left(1 + \frac{1}{n}\right)\kappa_6(X) & \text{if } \kappa_6(X) < 0,
+\end{cases}
+\]
+and therefore $C_6^*(X) = \min\big\{15\sigma^2 \kappa_4(X),\ 15\sigma^2 \kappa_4(X) + \frac{3}{2}\kappa_6(X)\big\}$.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Pairwise Convexity Reduction and Phase Transitions for Lazy Rademacher Laws]\label{thm:main5}
+For $p \in (0, 1]$, let $X_p$ be the normalized lazy Rademacher variable $\Prob(X_p = \pm p^{-1/2}) = p/2$, $\Prob(X_p = 0) = 1 - p$, so that $(r_k(X_p))_{k\ge 0}$ is log-concave if and only if $p \in [1/3, 1]$. Set $M_q(k; p) := F_q(u_k; X_p)$, $V_{2q,2}(X_p) := 2(M_q(2; p) - M_q(1; p)) = p^{1-q}\big[(2^q - 2^{2-q})p - (2 - 2^{2-q})\big]$, and $H_{2q,\infty}(X_p) = \frac{(2q)!}{2^{q+1}(q-2)!}\frac{3p-1}{3p}$.
+\begin{enumerate}
+\item[(a)] \emph{Universal $k$-uniform reduction.} For every $q \ge 2$, $n \ge 2$, and $p \in (0, 1]$, every pairwise slice $u = h^2 \mapsto P_m(s, \sqrt{u}; X_p)$ ($m \ge 1$) is convex on $[0, s^2]$. Hence for every $C \in \R$, the maximum of $F_q(x; X_p) + C\sum_{k=1}^n x_k^2$ over $\DeltaSimp$ is attained at a $k$-uniform vector $u_k$ ($1 \le k \le n$), and
+\[
+C_{2q}^*(X_p) = \inf_{1 \le k < n} \frac{M_q(n; p) - M_q(k; p)}{1/k - 1/n} \le \min\big\{V_{2q,2}(X_p),\ H_{2q,\infty}(X_p)\big\}.
+\]
+\item[(b)] \emph{Unique crossing threshold and regime separation for all $q \ge 3$.} For every $q \ge 3$, there exists a unique $p_*(2q) \in (1/3, 1)$ solving $V_{2q,2}(X_p) = H_{2q,\infty}(X_p)$. As $p \downarrow (1/3)^+$, $H_{2q,\infty}(X_p) \to 0$ whereas $V_{2q,2}(X_p) \to 3^{q-2}(2^q - 6 + 2^{3-q}) > 0$; hence for $p$ near $1/3$, the $2$-point vertex value $V_{2q,2}(X_p)$ strictly exceeds $C_{2q}^*(X_p)$.
+\item[(c)] \emph{Exact sharp phase transition at $p_{\mathrm{ord}} = 6$ and $p_{\mathrm{ord}} = 8$.} For every $p \in (1/3, 1]$ and $q \in \{3, 4\}$,
+\[
+C_{2q}^*(X_p) = \min\big\{V_{2q,2}(X_p),\ H_{2q,\infty}(X_p)\big\},
+\]
+with exact critical thresholds $p_c(6) = \frac{15 + \sqrt{105}}{60} \approx 0.4207825128$ (where $\kappa_6(X_p) = 0$) and $p_c(8) = 1/u_* \approx 0.3798937567$, where $u_* \approx 2.6323149102$ is the unique root in $(1, 3)$ of $u^3 - 9u^2 - 120u + 360 = 0$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes the main sharp constants established across Theorems~\ref{thm:main1} through~\ref{thm:main5}, and Figures~\ref{fig:phase} and~\ref{fig:rad} display the kurtosis phase transitions, the exponential improvement over Jakimiuk~\cite{Jakimiuk2025}, and the zero-kurtosis collapse with cubic repair.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of exact sharp $n$-uniform diagonal stability constants $C_{2q}^*(X)$ established in this work.}
+\label{tab:summary}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Family / Regime & Order & Sharp Constant & Extremizing Regime \\
+\midrule
+Log-concave/convex, $r_2 = r_1^2$ & $2q \ge 6$ & $C_{2q}^*(X) = 0$ (Thm.~\ref{thm:main1}) & $u_{n-1}$ as $n \to \infty$ ($\Theta(1/n)$) \\
+Log-convex, $\rho \ge 2$ (incl.\ Laplace) & $2q \ge 4$ & $H_{2q,\infty}(X)$ (Thm.~\ref{thm:main2}) & Diagonal $n \to \infty$ \\
+Bernoulli/Gaussian, $\rho \in (1,2)$ & $2q \ge 4$ & $(\rho/2)^{q-2} H_{2q,\infty}(X)$ (Thm.~\ref{thm:main2}) & Local $n = 2$ at $(1/2, 1/2)$ \\
+Complete hom.\ poly.\ $h_q$ on $\DeltaSimp$ & $q \ge 2$ & $\frac{1}{2(q-2)!}$ (Thm.~\ref{thm:main2}) & Diagonal $n \to \infty$ \\
+Standard $\mathrm{Exp}(1)$, positive $x$ & $q \ge 2$ & $\frac{q(q-1)}{2}$ (Thm.~\ref{thm:main2}) & Diagonal $n \to \infty$ \\
+Standard $\mathrm{Exp}(1)$, signed $a \in S^{n-1}$ & $p = 4$ & $\frac{10}{3}$ ($6$ if $\sum a_k = 0$) (Thm.~\ref{thm:main2}) & $k$-equal neg.\ + tiny tail \\
+Rademacher $\eps$ & $2q \ge 4$ & $2^q - 2$ (Thm.~\ref{thm:main3}) & Vertex $e_1$ at $n = 2$ \\
+General symmetric $X$ & $p = 6$ & $\min\{15\sigma^2|\kappa_4|, 15\sigma^2|\kappa_4| \pm \tfrac{3}{2}\kappa_6\}$ (Thm.~\ref{thm:main4}) & Switch at $\kappa_6(X) = 0$ \\
+Lazy Rademacher $X_p$, $p \in (1/3, 1]$ & $6, 8$ & $\min\{V_{2q,2}(X_p), H_{2q,\infty}(X_p)\}$ (Thm.~\ref{thm:main5}) & Switch at $p_c(6), p_c(8)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig1_kurtosis_phase_transitions.pdf}
+\caption{Sharp kurtosis phase transitions. (a)~Universal log-convex normalized sharp constant $C_{2q}^*(X)/H_{2q,\infty}(X) = \min\{1, (\rho/2)^{q-2}\}$ switching at $\rho_c = 2$ (Theorem~\ref{thm:main2}). (b)~Lazy Rademacher sharp constant $C_{2q}^*(X_p) = \min\{V_{2q,2}(X_p), H_{2q,\infty}(X_p)\}$ for $p_{\mathrm{ord}} \in \{6, 8\}$ showing exact transitions at $p_c(6) \approx 0.4208$ and $p_c(8) \approx 0.3799$ and zero-kurtosis collapse at $p = 1/3$ (Theorem~\ref{thm:main5}).}
+\label{fig:phase}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig2_rademacher_vs_jakimiuk_and_collapse.pdf}
+\caption{(a)~Exponential separation between our exact sharp $n$-uniform Rademacher constant $C_{2q}^*(\eps) = 2^q - 2$ (Theorem~\ref{thm:main3}) and the exponentially decaying bound $C_{2q}^{\mathrm{Jak}}$ of Jakimiuk~\cite{Jakimiuk2025}. (b)~Zero-kurtosis $\Theta(1/n)$ collapse of $C_{6,n}^*(X_{\mathrm{LC}})$ and $C_{6,n}^*(X_{\mathrm{LV}})$ under the quadratic deficit $\sum(a_k^2 - 1/n)^2$, contrasted with $n$-uniform stabilization under the cubic deficit $\sum(a_k^6 - 1/n^2)$ (Theorem~\ref{thm:main1}).}
+\label{fig:rad}
+\end{figure}
+
+\section{Pairwise Robin-Hood Transfers and Proof of Theorem~\ref{thm:main1}}\label{sec:thm1}
+
+For any $x \in \DeltaSimp$ and any pair of distinct indices $i \neq j$, write $s_0 = (x_i + x_j)/2$ and $h = (x_i - x_j)/2$, so that $x_i = s_0 + h$ and $x_j = s_0 - h$ with $|h| \le s_0$. Setting $W := \sum_{l \notin \{i,j\}} \sqrt{x_l}\, X_l$, independence and symmetry of $X_l$ give the exact binomial decomposition
+\begin{equation}\label{eq:binom-decomp}
+F_q(x) = \sum_{m=0}^q \binom{2q}{2m}\,\E[W^{2(q-m)}]\, P_m(s_0, h),
+\end{equation}
+where the two-variable $2m$-th moment polynomial is
+\begin{equation}\label{eq:Pm-def}
+P_m(s_0, h) := \E\left[\left(\sqrt{s_0 + h}\,X_1 + \sqrt{s_0 - h}\,X_2\right)^{2m}\right] = \frac{(2m)!}{m!}\, s_0^m \sum_{a=0}^m \binom{m}{a} r_a r_{m-a} (1 + \tau)^a (1 - \tau)^{m-a},
+\end{equation}
+with $\tau := h/s_0 \in [-1, 1]$. For $m = 0$ and $m = 1$, $P_0(s_0, h) = 1$ and $P_1(s_0, h) = 4 r_1 s_0$ are independent of $h$.
+
+\begin{lemma}[Exact Pairwise Derivative and Monotonicity]\label{lem:pair-deriv}
+For every integer $m \ge 2$, every $s_0 > 0$, and every $\tau \in [0, 1]$,
+\begin{equation}\label{eq:Pm-deriv}
+\frac{\partial}{\partial \tau} P_m(s_0, s_0\tau) = \frac{(2m)!}{(m-1)!}\, s_0^m \sum_{0 \le a < (m-1)/2} \binom{m-1}{a} (r_a r_{m-a} - r_{a+1} r_{m-1-a})\, \psi_{m,a}(\tau),
+\end{equation}
+where $\psi_{m,a}(\tau) := (1 - \tau^2)^a \big[(1 + \tau)^{m-1-2a} - (1 - \tau)^{m-1-2a}\big] \ge 0$. Every summand has the same sign: nonpositive when $(r_k)_{k=0}^m$ is log-concave, and nonnegative when $(r_k)_{k=0}^m$ is log-convex.
+\end{lemma}
+
+\begin{proof}
+Differentiating~\eqref{eq:Pm-def} with respect to $\tau$ yields
+\[
+\frac{\partial}{\partial \tau} P_m(s_0, s_0\tau) = \frac{(2m)!}{(m-1)!}\, s_0^m \sum_{a=0}^{m-1} \binom{m-1}{a} (r_{a+1} r_{m-1-a} - r_a r_{m-a}) (1 + \tau)^a (1 - \tau)^{m-1-a},
+\]
+where we used $a\binom{m}{a} = m\binom{m-1}{a-1}$ and $(m-a)\binom{m}{a} = m\binom{m-1}{a}$ and reindexed the first sum by $a \mapsto a + 1$. Pairing index $a$ with $m - 1 - a$ cancels the middle term when $m - 1$ is even and produces~\eqref{eq:Pm-deriv}. For $0 \le a < (m-1)/2$, we have $a + 1 \le m - 1 - a < m - a$. If $(r_k)$ is log-concave, then $r_{a+1}/r_a \ge r_{m-a}/r_{m-1-a}$, so $r_a r_{m-a} - r_{a+1} r_{m-1-a} \le 0$; if $(r_k)$ is log-convex, the reverse inequality holds. Since $1 + \tau \ge 1 - \tau \ge 0$ and $m - 1 - 2a \ge 1$, we have $\psi_{m,a}(\tau) \ge 0$.
+\end{proof}
+
+\begin{lemma}[Uniform $s$-th Order Partial Robin-Hood Transfer Bound]\label{lem:rh-s}
+Let $2 \le s \le m$ be integers, $s_0 > 0$, and $0 \le h_2 \le h_1 \le s_0$. Define the $s$-th order power-sum drop
+\[
+\Delta_s(s_0; h_1, h_2) := \big((s_0 + h_1)^s + (s_0 - h_1)^s\big) - \big((s_0 + h_2)^s + (s_0 - h_2)^s\big) \ge 0.
+\]
+If $(r_k)_{k=0}^m$ is log-concave (respectively, log-convex), then $P_m(s_0, h_2) - P_m(s_0, h_1)$ (respectively, $P_m(s_0, h_1) - P_m(s_0, h_2)$) is bounded below by
+\begin{equation}\label{eq:Pm-rh-s}
+\frac{(2m)!}{s(s-1)(m-2)!}\, |r_m - r_1 r_{m-1}|\, s_0^{m-s}\, \Delta_s(s_0; h_1, h_2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because every term in~\eqref{eq:Pm-deriv} has the same sign, keeping only the $a = 0$ term yields
+\[
+\left|\frac{\partial}{\partial \tau} P_m(s_0, s_0\tau)\right| \ge \frac{(2m)!}{(m-1)!}\, s_0^m\, |r_m - r_1 r_{m-1}|\, \big[(1 + \tau)^{m-1} - (1 - \tau)^{m-1}\big].
+\]
+Expand $(1 + \tau)^{m-1} - (1 - \tau)^{m-1} = 2\sum_{j \ge 0} \binom{m-1}{2j+1}\tau^{2j+1}$. For every $m \ge s \ge 2$ and every integer $k \ge 1$, the binomial dominance
+\[
+\binom{m-1}{k} = \frac{m-1}{k}\binom{m-2}{k-1} \ge \frac{m-1}{k}\binom{s-2}{k-1} = \frac{m-1}{s-1}\binom{s-1}{k}
+\]
+holds (mechanically verified as \texttt{robin\_hood\_binom\_dom}). Hence, for every $\tau \in [0, 1]$,
+\[
+(1 + \tau)^{m-1} - (1 - \tau)^{m-1} \ge \frac{m-1}{s-1}\big[(1 + \tau)^{s-1} - (1 - \tau)^{s-1}\big].
+\]
+Integrating from $\tau_2 = h_2/s_0$ to $\tau_1 = h_1/s_0$ gives
+\[
+\int_{\tau_2}^{\tau_1} \big[(1 + \tau)^{s-1} - (1 - \tau)^{s-1}\big]\,d\tau = \frac{\Delta_s(s_0; h_1, h_2)}{s\, s_0^s}.
+\]
+Multiplying by $\frac{(2m)!}{(m-1)!} s_0^m |r_m - r_1 r_{m-1}| \frac{m-1}{s-1}$ gives~\eqref{eq:Pm-rh-s}.
+\end{proof}
+
+\begin{lemma}[Finite Muirhead Robin-Hood Chain]\label{lem:muirhead}
+For every $x \in \DeltaSimp$, there exists a finite chain $x = x^{(0)}, x^{(1)}, \dots, x^{(T)} = u_n$ in $\DeltaSimp$ with $T \le n - 1$ such that each step $x^{(t)} \to x^{(t+1)}$ replaces two coordinates $(x_i^{(t)}, x_j^{(t)}) = (s_0 + h_1, s_0 - h_1)$ with $(s_0 + h_2, s_0 - h_2)$ satisfying $0 \le h_2 < h_1 \le s_0$, leaving all other coordinates fixed.
+\end{lemma}
+
+\begin{proof}
+This is the classical Muirhead and Hardy-Littlewood-P\'olya transfer algorithm~\cite{MarshallOlkinArnold2011}: while $x^{(t)} \neq u_n$, choose indices $i, j$ with $x_i^{(t)} > 1/n > x_j^{(t)}$ and transfer $\delta := \min\{x_i^{(t)} - 1/n, 1/n - x_j^{(t)}\} > 0$ from $x_i^{(t)}$ to $x_j^{(t)}$. Since $x_i^{(t)} - \delta \ge 1/n \ge x_j^{(t)} + \delta$, we have $0 \le h_2 = h_1 - \delta < h_1 \le s_0$, and the number of coordinates equal to $1/n$ increases by at least $1$ at every step, terminating in at most $n - 1$ steps.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main1}]
+We prove parts~(c), (b), and~(a) in order.
+
+\emph{Proof of~(c).} Suppose $r_j = r_1^j$ for $0 \le j < s$ and $r_s \neq r_1^s$ ($2 \le s \le q$). Consider a single partial Robin-Hood step $x \to x'$ acting on $(x_i, x_j) = (s_0 + h_1, s_0 - h_1) \mapsto (s_0 + h_2, s_0 - h_2)$ ($0 \le h_2 < h_1 \le s_0$), and write $W = \sum_{l \notin \{i,j\}} \sqrt{x_l}\, X_l$, so $\E[W^2] = 2 r_1 (1 - 2s_0)$. By~\eqref{eq:binom-decomp}, Lemma~\ref{lem:pair-deriv}, and Lemma~\ref{lem:rh-s}, all terms $m \in \{0, \dots, q\}$ have the same sign (zero for $m < s$), so
+\begin{equation}\label{eq:single-step-s}
+|F_q(x) - F_q(x')| \ge \Delta_s(s_0; h_1, h_2) \sum_{m=s}^q \binom{2q}{2m}\,\E[W^{2(q-m)}]\, \frac{(2m)!}{s(s-1)(m-2)!}\,|r_m - r_1 r_{m-1}|\, s_0^{m-s}.
+\end{equation}
+Notice that $\Delta_s(s_0; h_1, h_2) = \sum_{k=1}^n x_k^s - \sum_{k=1}^n (x'_k)^s$. By Theorem~1.3 of~\cite{ChavezSheng2026}, for every $r = q - m \ge 0$:
+\begin{itemize}
+\item if $(r_k)$ is log-concave, $\E[W^{2r}] \ge (\E[X^{2r}]/(\E[X^2])^r)(\E[W^2])^r = \frac{(2r)!}{r!} r_r (1 - 2s_0)^r$;
+\item if $(r_k)$ is log-convex, $\E[W^{2r}] \ge (2r-1)!!\,(\E[W^2])^r = \frac{(2r)!}{r!} r_1^r (1 - 2s_0)^r$.
+\end{itemize}
+Substituting this lower bound into~\eqref{eq:single-step-s}, the factorials $(2m)!$ and $(2q-2m)!$ cancel identically. Writing $s_0^{m-s} = 2^{-(m-s)}(2s_0)^{m-s}$ and using
+\[
+\frac{1}{(q-m)!\,(m-2)!} = \frac{\binom{q-s}{m-s}}{(q-s)!\,(s-2)!\,\binom{m-2}{s-2}} \ge \frac{\binom{q-s}{m-s}}{(q-s)!\,(s-2)!\,\binom{q-2}{s-2}}
+\]
+for every $s \le m \le q$, we obtain in the log-concave case (and analogously with $r_1^{q-m}$ in the log-convex case)
+\[
+|F_q(x) - F_q(x')| \ge C_{2q}^{(s),\mathrm{LC}}(X)\,\Delta_s(s_0; h_1, h_2) \sum_{m=s}^q \binom{q-s}{m-s} (1 - 2s_0)^{q-m} (2s_0)^{m-s}.
+\]
+The Bernstein sum equals $((1 - 2s_0) + 2s_0)^{q-s} = 1$. Strict positivity of $C_{2q}^{(s),\mathrm{LC}}(X)$ (respectively, $C_{2q}^{(s),\mathrm{LV}}(X)$) follows because $r_k \ge \frac{k!}{(2k)!}(2r_1)^k > 0$ by Jensen's inequality on $t \mapsto t^k$, while log-concavity gives $r_m/r_{m-1} \le r_s/r_{s-1} = r_s/r_1^{s-1} < r_1$ for all $m \ge s$ (and log-convexity gives $r_m/r_{m-1} \ge r_s/r_1^{s-1} > r_1$), so $|r_m - r_1 r_{m-1}| > 0$ for all $s \le m \le q$. Telescoping along the finite chain of Lemma~\ref{lem:muirhead} yields
+\[
+\sum_{t=0}^{T-1} \Delta_s = \sum_{k=1}^n x_k^s - \sum_{k=1}^n (u_n)_k^s = \sum_{k=1}^n \left(a_k^{2s} - \frac{1}{n^{s-1}}\right),
+\]
+proving part~(c).
+
+\emph{Proof of~(b).} First assume $r_j = r_1^j$ for $0 \le j < s$ and $r_s \neq r_1^s$ ($3 \le s \le q$). Expanding $\log G(w) = r_1 w + \frac{r_s - r_1^s}{s!} w^s + O(w^{s+1})$ in~\eqref{eq:Fq-def} gives
+\[
+\sum_{k=1}^n \log G(z x_k) = r_1 z + \frac{r_s - r_1^s}{s!} z^s \sum_{k=1}^n x_k^s + \sum_{m=s+1}^q c_m z^m \sum_{k=1}^n x_k^m + O(z^{q+1}).
+\]
+Exponentiating and extracting $[z^q]$ yields
+\[
+F_q(x) = \frac{(2q)!}{q!} r_1^q + \frac{(2q)!}{(q-s)!\, s!} r_1^{q-s} (r_s - r_1^s) \sum_{k=1}^n x_k^s + \sum_{\substack{\lambda \vdash m,\, s+1 \le m \le q \\ \text{all parts} \ge s}} C_\lambda \prod_i \left(\sum_{k=1}^n x_k^{\lambda_i}\right).
+\]
+Evaluating at the $(n-1)$-uniform facet $x = u_{n-1}$, we have $\norm{u_{n-1} - u_n}_2^2 = \frac{1}{n(n-1)} = \Theta(n^{-2})$, whereas $\sum_{k=1}^n x_k^s - n^{1-s} = (n-1)^{1-s} - n^{1-s} = (s-1)n^{-s} + O(n^{-s-1})$, and every higher power-sum product difference is $O(n^{-(s+1)})$. Hence
+\begin{equation}\label{eq:facet-asympt}
+\frac{|F_q(u_{n-1}) - F_q(u_n)|}{\norm{u_{n-1} - u_n}_2^2} = \frac{(2q)!}{(q-s)!\, s!}\, r_1^{q-s} |r_s - r_1^s|\, \frac{s-1}{n^{s-2}} + O\!\left(\frac{1}{n^{s-1}}\right),
+\end{equation}
+which gives the upper bound $C_{2q,n}^*(X) = O(n^{-(s-2)})$. Conversely, for every $t \ge 0$ and every integer $s \ge 2$, the function $\phi_s(t) := (t^s - 1 - s(t - 1))/(t - 1)^2 = \sum_{j=0}^{s-2} (j+1) t^{s-2-j}$ (extended continuously by $\phi_s(1) = \binom{s}{2}$) is strictly increasing on $[0, \infty)$ with minimum $\phi_s(0) = s - 1 > 0$. Setting $t_k = n x_k \ge 0$ and summing $\sum_{k=1}^n (t_k^s - 1 - s(t_k - 1)) = n^s (\sum_{k=1}^n x_k^s - n^{1-s})$ yields
+\[
+\sum_{k=1}^n \left(x_k^s - \frac{1}{n^{s-1}}\right) \ge \frac{s - 1}{n^{s-2}} \sum_{k=1}^n \left(x_k - \frac{1}{n}\right)^2 \qquad \forall\, x \in \DeltaSimp.
+\]
+Combining this with part~(c) yields $C_{2q,n}^*(X) = \Theta(n^{-(s-2)})$.
+
+Next we verify the two explicit zero-kurtosis laws:
+\begin{itemize}
+\item For $X_{\mathrm{LC}}$, $\E[X_{\mathrm{LC}}^{2k}] = \frac{1}{3} 3^k = 3^{k-1}$ for all $k \ge 1$, so $r_0 = 1$, $r_1 = 1/2$, $r_2 = 1/4 = r_1^2$, $r_3 = 3/40 < 1/8$, and $r_{k+1}/r_k = \frac{3}{2(2k+1)}$ for all $k \ge 1$. Since $r_1/r_0 = r_2/r_1 = 1/2 > 3/10 > 3/14 > \cdots$, $(r_k)$ is log-concave for all $k \ge 0$ and strictly log-concave for all $k \ge 2$.
+\item For $X_{\mathrm{LV}}$, $\E[X_{\mathrm{LV}}^{2k}] = \frac{4}{5}(9/10)^k + \frac{1}{5}(2k)!(7/10)^k$ for $k \ge 1$, giving $\E[X_{\mathrm{LV}}^2] = \frac{36 + 14}{50} = 1$ ($r_1 = 1/2$), $\E[X_{\mathrm{LV}}^4] = \frac{324 + 1176}{500} = 3$ ($r_2 = 1/4 = r_1^2$), and $\E[X_{\mathrm{LV}}^6] = \frac{249876}{5000} > 15$ ($r_3 = 20823/50000 > 1/8$). Write $r_k = u_k + v_k$ with $u_k = \frac{4}{5}\frac{k!}{(2k)!}(9/10)^k$ and $v_k = \frac{1}{5} k! (7/10)^k$. Clearly $r_1^2 = r_0 r_2$ and $r_2^2 = 1/16 < r_1 r_3 = 20823/100000$. For $k \ge 3$, $u_k/v_k = 4(9/7)^k/(2k)!$ satisfies $u_3/v_3 = 4(729/343)/720 < 1/80 < 1/(10\cdot 3)$ and decreases by a factor $\frac{9/7}{(2k+1)(2k+2)} < \frac{1}{30}$ per step, so $u_k/v_k < 1/(10k)$ for all $k \ge 3$. Since $v_{k-1} v_{k+1} - v_k^2 = v_k^2/k$ and $u_{k-1} v_{k+1} + u_{k+1} v_{k-1} \ge 0$, we obtain
+\[
+r_{k-1} r_{k+1} - r_k^2 \ge \frac{v_k^2}{k} - u_k^2 - 2 u_k v_k = v_k^2\left(\frac{1}{k} - \frac{u_k^2}{v_k^2} - \frac{2u_k}{v_k}\right) > v_k^2\left(\frac{1}{k} - \frac{1}{100k^2} - \frac{1}{5k}\right) > 0
+\]
+for every $k \ge 3$. Thus $(r_k(X_{\mathrm{LV}}))$ is log-convex for all $k \ge 0$ and strictly log-convex for all $k \ge 2$.
+\end{itemize}
+
+\emph{Proof of~(a).} If $r_2 \neq r_1^2$, part~(c) with $s = 2$ gives $C_{2q}^*(X) \ge C_{2q}^{(2)}(X) > 0$. Conversely, if $r_2 = r_1^2$, then either $r_k = r_1^k$ for all $k \le q$ (in which case $F_q(x)$ is constant on $\DeltaSimp$ and $C_{2q,n}^*(X) = 0$ for every $n \ge 2$) or there is a least $s \in \{3, \dots, q\}$ with $r_s \neq r_1^s$, in which case~\eqref{eq:facet-asympt} implies $C_{2q,n}^*(X) = O(n^{-(s-2)}) \to 0$ and thus $C_{2q}^*(X) = 0$.
+\end{proof}
+
+\section{Log-Convex Phase Transition and Standard Exponentials: Proof of Theorem~\ref{thm:main2}}\label{sec:thm2}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main2}]
+\emph{Proof of~(a).} Assume $(r_k)_{k=0}^q$ is log-convex with $\rho = r_2/r_1^2 > 1$. By log-convexity, $r_k/r_{k-1} \ge r_2/r_1 = \rho r_1$ for all $k \ge 2$, whence $r_{m-1} \ge r_1 (\rho r_1)^{m-2} = \rho^{m-2} r_1^{m-1}$ and
+\[
+r_m - r_1 r_{m-1} = r_{m-1}\left(\frac{r_m}{r_{m-1}} - r_1\right) \ge \rho^{m-2} r_1^{m-2} (r_2 - r_1^2) \qquad (2 \le m \le q).
+\]
+Substituting this bound and $\E[W^{2(q-m)}] \ge \frac{(2q-2m)!}{(q-m)!} r_1^{q-m} (1 - 2s_0)^{q-m}$ into~\eqref{eq:single-step-s} with $s = 2$ (where $s(s-1) = 2$ and $\Delta_2 = \norm{x - u_n}_2^2 - \norm{x' - u_n}_2^2$), the factorials $(2m)!$ and $(2q-2m)!$ cancel and we obtain
+\begin{align*}
+F_q(x) - F_q(x') &\ge \frac{(2q)!}{2(q-2)!}\, r_1^{q-2}(r_2 - r_1^2)\,\Delta_2 \sum_{m=2}^q \binom{q-2}{m-2} (1 - 2s_0)^{q-m} (\rho s_0)^{m-2} \\
+&= H_{2q,\infty}(X)\,\big(1 + (\rho - 2) s_0\big)^{q-2}\, \big(\norm{x - u_n}_2^2 - \norm{x' - u_n}_2^2\big).
+\end{align*}
+Since $0 \le s_0 = (x_i + x_j)/2 \le 1/2$, the linear function $s_0 \mapsto 1 + (\rho - 2) s_0$ satisfies $1 + (\rho - 2) s_0 \ge 1$ when $\rho \ge 2$ and $1 + (\rho - 2) s_0 \ge \rho/2$ when $1 < \rho < 2$ (formalized in \texttt{log\_convex\_phase\_factor\_ge}). Telescoping along the chain of Lemma~\ref{lem:muirhead} proves~\eqref{eq:lv-sharp}.
+
+\emph{Proof of~(b).} For any symmetric law $X$ with $\E[X^{2q}] < \infty$, let $\delta = (\eps, -\eps, 0, \dots, 0)$ at $u_n$ so that $\norm{\delta}_2^2 = 2\eps^2$. From~\eqref{eq:Fq-def},
+\[
+\left.\frac{\partial^2 F_q}{\partial x_1^2}\right|_{u_n} - \left.\frac{\partial^2 F_q}{\partial x_1 \partial x_2}\right|_{u_n} = (2q)!\,[z^{q-2}]\Big(\big(G''(z/n)G(z/n) - G'(z/n)^2\big) G(z/n)^{n-2}\Big).
+\]
+As $n \to \infty$, $G(z/n)^{n-2} \to e^{r_1 z}$ coefficient-by-coefficient and $G''(z/n)G(z/n) - G'(z/n)^2 \to r_2 - r_1^2$, so the local diagonal ratio satisfies
+\[
+H_{2q,n}(X) := \frac{1}{2}\left(\partial_{11} F_q(u_n) - \partial_{12} F_q(u_n)\right) \xrightarrow[n\to\infty]{} \frac{(2q)!}{2(q-2)!}\, r_1^{q-2}(r_2 - r_1^2) = H_{2q,\infty}(X).
+\]
+Thus $C_{2q}^*(X) \le H_{2q,\infty}(X)$ always holds, proving exact equality $C_{2q}^*(X) = H_{2q,\infty}(X)$ whenever $\rho \ge 2$.
+
+Now let $1 < \rho < 2$, $p = 1/\rho \in (1/2, 1)$, and $X_p^{\mathrm{BG}} = \sqrt{W_p}\, G$ where $W_p \in \{0, 1/p\}$ with $\Prob(W_p = 1/p) = p$. For every $k \ge 1$, $\E[(X_p^{\mathrm{BG}})^{2k}] = (2k-1)!!\, p^{1-k}$, so $r_k(X_p^{\mathrm{BG}}) = 2^{-k} p^{1-k}$ is log-convex ($r_1/r_0 = 1/2 < r_k/r_{k-1} = 1/(2p)$ for all $k \ge 2$) with ratio $\rho = 1/p$. At $n = 2$ with $x = (1/2 + h, 1/2 - h)$, conditioning on $(W_1, W_2)$ shows that $(W_1, W_2) = (0, 0)$ gives $0$, $(W_1, W_2) = (1/p, 1/p)$ gives $(2q-1)!!\, p^{-q}$ independent of $h$, and the two single-active events each have probability $p(1-p)$, giving
+\begin{align*}
+F_q\!\left(\tfrac{1}{2}+h, \tfrac{1}{2}-h; X_p^{\mathrm{BG}}\right) &- F_q\!\left(\tfrac{1}{2}, \tfrac{1}{2}; X_p^{\mathrm{BG}}\right) \\
+&= (2q-1)!!\, p^{1-q}(1-p)\left[\left(\tfrac{1}{2}+h\right)^q + \left(\tfrac{1}{2}-h\right)^q - 2^{1-q}\right].
+\end{align*}
+Since $(1/2+h)^q + (1/2-h)^q - 2^{1-q} = q(q-1)2^{2-q} h^2 + O(h^4)$ and $\norm{x - u_2}_2^2 = 2h^2$, letting $h \to 0$ gives
+\[
+H_{2q,2}(X_p^{\mathrm{BG}}) = \frac{(2q)!}{2^q q!}\,\rho^{q-2}(\rho - 1)\,\frac{q(q-1)}{2^{q-1}} = \left(\frac{\rho}{2}\right)^{q-2} \frac{(2q)!}{2^{q+1}(q-2)!}\,(\rho - 1) = \left(\frac{\rho}{2}\right)^{q-2} H_{2q,\infty}(X_p^{\mathrm{BG}}).
+\]
+Hence $C_{2q}^*(X_p^{\mathrm{BG}}) \le H_{2q,2}(X_p^{\mathrm{BG}}) = (\rho/2)^{q-2} H_{2q,\infty}(X_p^{\mathrm{BG}})$, matching~\eqref{eq:lv-sharp} identically.
+
+\emph{Proof of~(c).} For symmetric unit-variance Laplace variables $L_k = \sqrt{E_k}\, G_k$ ($E_k \sim \mathrm{Exp}(1)$ independent of $G_k \sim \mathcal{N}(0, 1)$), $\E[L_k^{2k}] = (2k)!/2^k$, so $r_k(L) = k!/2^k$ is log-convex with $\rho = r_2/r_1^2 = 2$, $r_1 = 1/2$, and $r_2 - r_1^2 = 1/4$. By~\eqref{eq:Fq-def}, $G_L(w) = (1 - w/2)^{-1}$, so
+\[
+F_q(x; L) = \frac{(2q)!}{2^q}\, h_q(x) = (2q-1)!!\, \E\left[\left(\sum_{k=1}^n x_k E_k\right)^q\right].
+\]
+Applying part~(b) at $\rho = 2$ gives $C_{2q}^*(L) = H_{2q,\infty}(L) = \frac{(2q)!}{2^{q+1}(q-2)!}$. Dividing by $(2q)!/2^q$ proves~\eqref{eq:hq-sharp} with exact constant $\frac{1}{2(q-2)!}$, and multiplying~\eqref{eq:hq-sharp} by $q!$ proves~\eqref{eq:exp-pos-sharp} with exact constant $\frac{q(q-1)}{2}$. (One can also prove~\eqref{eq:hq-sharp} directly in three lines from $h_m(s_0+h, s_0-h) - h_m(s_0, s_0) \ge \binom{m+1}{3} s_0^{m-2} h^2$, $h_{q-m}(y) \ge (\sum y_l)^{q-m}/(q-m)!$, and the factorial dominance $(m+1)! \ge 6 \cdot 2^{m-2}$ formalized as \texttt{hq\_factorial\_dominance}.)
+
+Finally, for any signed $a \in S^{n-1}$, write $p_r = \sum_{k=1}^n a_k^r$ ($p_2 = 1$). Since $\E[\exp(t\sum_k a_k E_k)] = \prod_k (1 - t a_k)^{-1} = \sum_{m \ge 0} h_m(a) t^m$, we have $\E[(\sum_k a_k E_k)^4] = 24 h_4(a) = 3 + p_1^4 + 6 p_1^2 + 8 p_1 p_3 + 6 p_4$. When $p_1 = 0$, this equals $3 + 6 p_4$ identically. For general $a \in S^{n-1}$, the Cauchy-Schwarz inequality gives $p_3^2 = (\sum_k a_k \cdot a_k^2)^2 \le p_2 p_4 = p_4$. By the exact sum-of-squares identity (formalized as \texttt{signed\_exp\_p4\_sos\_identity})
+\[
+3(6 p_1^2 + 8 p_1 p_3 + 6 p_4) - 10 p_4 = 2(3 p_1 + 2 p_3)^2 + 8(p_4 - p_3^2) \ge 0,
+\]
+and since $p_1^4 \ge 0$, we obtain $24 h_4(a) - 3 \ge \frac{10}{3} p_4$, proving~\eqref{eq:exp-signed-p4}. To prove exactness of $10/3$, fix $k \ge 1$ and let $m \to \infty$; define $a^{(k,m)} \in S^{k+m-1}$ with $k$ entries equal to $-\sqrt{(1-\eps)/k}$ and $m$ entries equal to $+\sqrt{\eps/m}$, where $\eps = \eps(k,m) \in (0, 1)$ is the unique solution of $\sqrt{m\eps} - \sqrt{k(1-\eps)} = \frac{2}{3\sqrt{k}}$ (for $m > (k + 2/3)^2/k$, giving $\eps = \Theta(k/m) \to 0$). Then as $m \to \infty$ with $k$ fixed, $p_1 = \frac{2}{3\sqrt{k}}$, $p_2 = 1$, $p_3 = -\frac{(1-\eps)^{3/2}}{\sqrt{k}} + \frac{\eps^{3/2}}{\sqrt{m}} \to -\frac{1}{\sqrt{k}}$, and $p_4 = \frac{(1-\eps)^2}{k} + \frac{\eps^2}{m} \to \frac{1}{k}$. Hence
+\[
+\lim_{m\to\infty} \frac{\E[(\sum_j a_j^{(k,m)} E_j)^4] - 3}{\sum_j (a_j^{(k,m)})^4} = \frac{16/(81 k^2) + 6 \cdot 4/(9k) - 8 \cdot 2/(3k) + 6/k}{1/k} = \frac{10}{3} + \frac{16}{81 k} \xrightarrow[k\to\infty]{} \frac{10}{3}. \qedhere
+\]
+\end{proof}
+
+\section{Exact Sharp Rademacher Constant \texorpdfstring{$C_{2q}^*(\eps) = 2^q - 2$}{C*\_\{2q\}(eps) = 2\^{}q - 2}: Proof of Theorem~\ref{thm:main3}}\label{sec:thm3}
+
+We begin with a general pairwise convexity lemma that applies simultaneously to Rademacher variables and all lazy Rademacher variables $X_p$ ($p \in (0, 1]$).
+
+\begin{lemma}[Pairwise $u = h^2$ Convexity Reduction]\label{lem:u-convex}
+Let $p \in (0, 1]$ and let $X_p$ be the normalized lazy Rademacher variable ($\Prob(X_p = \pm p^{-1/2}) = p/2$, $\Prob(X_p = 0) = 1 - p$). Then for every integer $m \ge 1$ and every $s > 0$, the function $u \mapsto P_m(s, \sqrt{u}; X_p)$ is convex on $[0, s^2]$ (strictly convex whenever $m \ge 4$). Consequently, for every $q \ge 2$, $n \ge 2$, and $C \in \R$, the global maximum of $\Phi_{q,n}(x) := F_q(x; X_p) + C\sum_{k=1}^n x_k^2$ over the compact simplex $\DeltaSimp$ is attained at a $k$-uniform vector $u_k$ for some $k \in \{1, \dots, n\}$.
+\end{lemma}
+
+\begin{proof}
+Condition on $(|X_{p,1}|, |X_{p,2}|) \in \{0, p^{-1/2}\}^2$:
+\begin{itemize}
+\item On $\{|X_{p,1}| = |X_{p,2}| = p^{-1/2}\}$ (probability $p^2$), averaging over the independent signs $\eps_1, \eps_2$ and squaring $(\sqrt{s+h} \pm \sqrt{s-h})^2 = 2s \pm 2\sqrt{s^2 - h^2}$ yields
+\begin{equation}\label{eq:rad-Pm-u}
+\E_{\eps}\big[(\sqrt{s+h}\,\eps_1 + \sqrt{s-h}\,\eps_2)^{2m}\big] = 2^m \sum_{j=0}^{\lfloor m/2 \rfloor} \binom{m}{2j} s^{m-2j} (s^2 - u)^j,
+\end{equation}
+which is a positive combination of the convex functions $u \mapsto (s^2 - u)^j$ on $[0, s^2]$.
+\item On the two single-active events (each probability $p(1-p)$), summing the two symmetric terms gives
+\[
+p^{-m}\big[(s + \sqrt{u})^m + (s - \sqrt{u})^m\big] = 2 p^{-m} \sum_{j=0}^{\lfloor m/2 \rfloor} \binom{m}{2j} s^{m-2j} u^j,
+\]
+which is a positive combination of the convex functions $u \mapsto u^j$ on $[0, s^2]$.
+\end{itemize}
+Taking expectations shows that $u \mapsto P_m(s, \sqrt{u}; X_p)$ is convex on $[0, s^2]$ for every $m \ge 1$ (strictly for $m \ge 4$, where $j = 2$ carries a strictly positive coefficient).
+
+Now fix $q \ge 2$, $n \ge 2$, and $C \in \R$. Since $\DeltaSimp$ is compact, $\Phi_{q,n}$ attains its maximum at some $x^* \in \DeltaSimp$ chosen to have the minimum possible number of nonzero coordinates among all global maximizers. Suppose for contradiction that $x^*$ has two distinct positive coordinates $x_i^* > x_j^* > 0$. Set $s = (x_i^* + x_j^*)/2$ and vary $(x_i, x_j) = (s + \sqrt{u}, s - \sqrt{u})$ over $u \in [0, s^2]$ with all other coordinates fixed. By~\eqref{eq:binom-decomp}, $\Phi_{q,n}(x(u)) = \sum_{m=0}^q \binom{2q}{2m}\E[W^{2(q-m)}] P_m(s, \sqrt{u}; X_p) + 2Cu + \mathrm{const}$ is convex in $u \in [0, s^2]$, so its maximum on $[0, s^2]$ is achieved at an endpoint $u \in \{0, s^2\}$. Since $x^*$ has $u^* = ((x_i^* - x_j^*)/2)^2 \in (0, s^2)$, the endpoint $u = s^2$ is also a global maximizer with strictly fewer nonzero coordinates, contradicting the minimality of $|\mathrm{supp}(x^*)|$. Thus all positive coordinates of $x^*$ are equal, meaning $x^*$ is a permutation of $u_k$ for some $k \in \{1, \dots, n\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main3}]
+For $q = 2$, $F_2(u_n; \eps) - F_2(x; \eps) = 2\norm{x - u_n}_2^2$ is an exact identity with $2^2 - 2 = 2$. Assume now $q \ge 3$ and write $M_q(k) := F_q(u_k; \eps) = k^{-q}\E[(\eps_1 + \dots + \eps_k)^{2q}]$. Setting $C = 2^q - 2$ in Lemma~\ref{lem:u-convex}, proving~\eqref{eq:rad-sharp} for all $n \ge 2$ and $x \in \DeltaSimp$ is equivalent to proving $\Phi_{q,n}(u_k) \le \Phi_{q,n}(u_n)$ for all $1 \le k < n$, i.e.,
+\[
+M_q(n) - M_q(k) \ge (2^q - 2)\left(\frac{1}{k} - \frac{1}{n}\right) \qquad (1 \le k < n).
+\]
+By telescoping in $k$, it suffices to prove the unit-step inequality
+\begin{equation}\label{eq:rad-step}
+D_q(k) := k(k+1)\big(M_q(k+1) - M_q(k)\big) \ge 2^q - 2 \qquad \text{for every } k \ge 1 \text{ and } q \ge 2,
+\end{equation}
+with strict inequality for all $k \ge 2$ and $q \ge 3$.
+
+\emph{Cases $k = 1, 2, 3, 4$.} Direct binomial evaluation of $\E[S_k^{2q}]/k^q$ gives the exact closed forms
+\begin{align*}
+M_q(1) &= 1, & M_q(2) &= 2^{q-1}, & M_q(3) &= \frac{3^{2q} + 3}{4 \cdot 3^q}, \\
+M_q(4) &= \frac{4^q + 4}{8}, & M_q(5) &= \frac{5^{2q} + 5 \cdot 9^q + 10}{16 \cdot 5^q}.
+\end{align*}
+For $k = 1$, $D_q(1) = 2(2^{q-1} - 1) = 2^q - 2$ is an exact equality (attained at $n = 2$, $x = e_1$). For $k = 2, 3, 4$, clearing denominators reduces $D_q(k) \ge 2^q - 2$ to the exact integer inequalities
+\begin{align*}
+8 \cdot 6^q &\le 3 \cdot 9^q + 9 + 4 \cdot 3^q && (k = 2), \\
+6 \cdot 9^q + 18 + 2 \cdot 6^q &\le 3 \cdot 12^q + 16 \cdot 3^q && (k = 3), \\
+10 \cdot 20^q + 32 \cdot 5^q + 4 \cdot 10^q &\le 5 \cdot 25^q + 25 \cdot 9^q + 50 && (k = 4),
+\end{align*}
+which hold for all $q \ge 2$ (strictly for $q \ge 3$) by elementary induction on $q$, mechanically verified in Lean~4 as \texttt{rademacher\_k1\_exact} through \texttt{rademacher\_k4\_bound}.
+
+\emph{Case $k \ge 5$ (all $q \ge 3$).} Connect $u_k = (1/k, \dots, 1/k, 0) \in \Delta_k$ to $u_{k+1} = (1/(k+1), \dots, 1/(k+1))$ in $k$ partial Robin-Hood steps: at step $t \in \{1, \dots, k\}$, transfer $\frac{1}{k(k+1)}$ from coordinate $t$ (value $1/k$) to coordinate $k+1$ (value $\frac{t-1}{k(k+1)}$), changing $(x_t, x_{k+1})$ to $(\frac{1}{k+1}, \frac{t}{k(k+1)})$. At every step $t \in \{1, \dots, k\}$:
+\begin{enumerate}
+\item The active pair sum satisfies $2s = x_t + x_{k+1} = \frac{1}{k} + \frac{t-1}{k(k+1)} \le \frac{2}{k+1} \le \frac{1}{3}$ (since $k \ge 5$).
+\item The $k - 1$ untouched coordinates all lie in $\{\frac{1}{k}, \frac{1}{k+1}\}$ and sum to $1 - 2s \ge \frac{k-1}{k+1}$. Since $k \ge 5$ implies $3(k+1) \le k(k-1)$ (equivalently $k^2 - 4k - 3 \ge 0$), the largest untouched coordinate satisfies $\frac{1}{k} \le \frac{1}{3}(1 - 2s)$. Hence the normalized untouched weight vector $y/(1-2s)$ is majorized by $u_3 = (1/3, 1/3, 1/3, 0, \dots, 0)$. By Schur-concavity of even Rademacher moments~\cite[Theorem~1.5]{ChavezSheng2026}, for every integer $r \ge 1$,
+\[
+\E[W^{2r}] \ge M_r(3)\,(1 - 2s)^r = \frac{3^r + 3^{1-r}}{4}\,(1 - 2s)^r > \frac{3^r}{4}\,(1 - 2s)^r.
+\]
+\item Differentiating~\eqref{eq:rad-Pm-u} with respect to $u = h^2 \in [0, s^2]$ and retaining the $j = 1$ term gives
+\[
+-\frac{\partial}{\partial u} P_m(s, \sqrt{u}; \eps) = 2^m \sum_{j=1}^{\lfloor m/2 \rfloor} j \binom{m}{2j} s^{m-2j}(s^2 - u)^{j-1} \ge 2^m \binom{m}{2} s^{m-2} = 4\binom{m}{2} (2s)^{m-2}
+\]
+for every $m \ge 2$. Integrating from $u_2 = h_2^2$ to $u_1 = h_1^2$ gives $P_m(s, h_2) - P_m(s, h_1) \ge 4\binom{m}{2}(2s)^{m-2}(h_1^2 - h_2^2) = 2\binom{m}{2}(2s)^{m-2}(\norm{x - u_{k+1}}_2^2 - \norm{x' - u_{k+1}}_2^2)$.
+\end{enumerate}
+Inserting these lower bounds into~\eqref{eq:binom-decomp} and discarding the positive $m = q$ term yields
+\[
+F_q(x') - F_q(x) \ge \frac{\norm{x - u_{k+1}}_2^2 - \norm{x' - u_{k+1}}_2^2}{2} \sum_{m=2}^{q-1} \binom{2q}{2m}\binom{m}{2} 3^{q-m} (1 - 2s)^{q-m} (2s)^{m-2}.
+\]
+By Vandermonde's identity, $\binom{2q}{2m} \ge \binom{q}{m}^2$, and for every $2 \le m \le q - 1$ we have $\binom{q}{m} \ge q$ and $\binom{q}{m}\frac{m(m-1)}{2} = \frac{q(q-1)}{2}\binom{q-2}{m-2}$. Therefore
+\begin{align*}
+\sum_{m=2}^{q-1} \binom{2q}{2m}\binom{m}{2} 3^{q-m} (1 - 2s)^{q-m} (2s)^{m-2}
+&\ge \frac{q^2(q-1)}{2} \sum_{m=2}^{q-1} \binom{q-2}{m-2} \big(3(1 - 2s)\big)^{q-m} (2s)^{m-2} \\
+&= \frac{q^2(q-1)}{2}\Big[\big(3 - 4s\big)^{q-2} - (2s)^{q-2}\Big].
+\end{align*}
+Because $2s \le 1/3$, we have $3 - 4s \ge 7/3$ and $(2s)^{q-2} \le (1/3)^{q-2}$. Consequently, the per-step stability factor is bounded below by
+\[
+\frac{q^2(q-1)}{4}\left[\left(\frac{7}{3}\right)^{q-2} - \left(\frac{1}{3}\right)^{q-2}\right] > 2^q - 2 \qquad \forall\, q \ge 3,
+\]
+where the final strict inequality is proved constructively by induction in Lean~4 (theorem \texttt{rademacher\_kge5\_bound}). Telescoping over $t = 1, \dots, k$ yields $D_q(k) > 2^q - 2$ for every $k \ge 5$ and $q \ge 3$, completing the proof of~\eqref{eq:rad-sharp} and uniqueness of attainment at $n = 2$.
+\end{proof}
+
+\begin{remark}
+For $p = 2q \ge 6$, Jakimiuk~\cite[Section~5.2]{Jakimiuk2025} proved~\eqref{eq:jakimiuk} with $C_{2q}^{\mathrm{Jak}} = 2^{2-q}\frac{3}{128}(2q)(2q-1)(2q-2)(2q-3) = \Theta(q^4 2^{-q})$, which vanishes exponentially as $q \to \infty$. Theorem~\ref{thm:main3} shows that the sharp constant $C_{2q}^*(\eps) = 2^q - 2$ instead grows exponentially, improving~\cite{Jakimiuk2025} by a factor $\Theta(4^q/q^4)$.
+\end{remark}
+
+\section{Exact \texorpdfstring{$p = 6$}{p = 6} Constants and Lazy-Rademacher Phase Transitions: Proofs of Theorems~\ref{thm:main4} and~\ref{thm:main5}}\label{sec:thm45}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main4}]
+\emph{Proof of~(a).} For $n = 2$, any $x = (t, 1-t) \in \Delta_1 \setminus \{u_2\}$ satisfies $t^3 + (1-t)^3 - 1/4 = \frac{3}{2}(t^2 + (1-t)^2 - 1/2)$, so the ratio in~\eqref{eq:simplex-range} is identically $3/2 = (2n-1)/(n(n-1)) = 1 + 1/n$. Assume now $n \ge 3$.
+
+\emph{Upper bound.} Define $F_U^{(n)}(x) := (1 + 1/n)\sum_{k=1}^n x_k^2 - \sum_{k=1}^n x_k^3 - 1/n$ on the compact simplex $\DeltaSimp$. Let $x^* \in \DeltaSimp$ minimize $F_U^{(n)}$ and let $S = \{k : x_k^* > 0\}$ have cardinality $m = |S| \in \{1, \dots, n\}$. Observe that for $m < n$,
+\[
+F_U^{(n)}(x^*) = F_U^{(m)}(x^*|_S) + \left(\frac{1}{m} - \frac{1}{n}\right)\left(1 - \sum_{k \in S} (x_k^*)^2\right) \ge F_U^{(m)}(x^*|_S),
+\]
+with strict inequality unless $m = 1$ (a vertex $e_j$, where $F_U^{(n)}(e_j) = 0$). It therefore suffices to prove $F_U^{(n)}(x) \ge 0$ for strictly positive local minimizers ($m = n$). At any interior minimizer $x^* \in \mathrm{int}(\DeltaSimp)$, the first-order KKT condition gives $g'(x_k^*) = \mu$ for all $k$, where $g(t) = (1 + 1/n) t^2 - t^3$ has $g'(t) = 2(1+1/n)t - 3t^2$ and $g''(t) = 2(1+1/n) - 6t$. Since $g'(t) = \mu$ is quadratic, $x_k^*$ takes at most two distinct positive values $a > b > 0$. By the second-order necessary condition, at most one coordinate can have $g''(x_k^*) < 0$ (otherwise shifting $(x_i + \eps, x_j - \eps)$ strictly lowers $F_U^{(n)}$). Hence $a$ has multiplicity $1$ and $b$ has multiplicity $n - 1$, with $a = 1 - (n-1)b$ and $0 < b \le 1/n$. By the exact polynomial factorization (formalized as \texttt{simplex\_kkt\_upper\_factorization})
+\[
+F_U^{(n)}(1 - (n-1)b, b, \dots, b) = \frac{b(n-2)(n-1)(nb - 1)^2}{n} \ge 0,
+\]
+with equality on $b \in [0, 1/n]$ if and only if $b = 0$ (vertex $e_j$) or $b = 1/n$ (diagonal $u_n$).
+
+\emph{Lower bound.} Define $F_L^{(n)}(x) := \sum_{k=1}^n x_k^3 - \frac{2n-1}{n(n-1)}\sum_{k=1}^n x_k^2 + \frac{1}{n(n-1)}$ on $\DeltaSimp$. We argue by induction on $n \ge 2$. The base case $n = 2$ holds with equality. For $n \ge 3$, let $x^* \in \DeltaSimp$ minimize $F_L^{(n)}$ with support $S$ of size $m = |S|$.
+\begin{itemize}
+\item If $m = 1$, $F_L^{(n)}(e_1) = \frac{n-2}{n-1} > 0$.
+\item If $2 \le m \le n - 1$, the induction hypothesis gives $s_3 := \sum_{k \in S} (x_k^*)^3 \ge \frac{2m-1}{m(m-1)} s_2 - \frac{1}{m(m-1)}$ where $s_2 = \sum_{k \in S} (x_k^*)^2 \ge 1/m$. Since $\frac{2m-1}{m(m-1)} > \frac{2n-1}{n(n-1)}$, we obtain
+\begin{align*}
+F_L^{(n)}(x^*) &\ge \left(\frac{2m-1}{m(m-1)} - \frac{2n-1}{n(n-1)}\right)\frac{1}{m} - \left(\frac{1}{m(m-1)} - \frac{1}{n(n-1)}\right) \\
+&= \frac{(n-m)(n-1-m)}{m^2 n(n-1)} \ge 0,
+\end{align*}
+with equality if and only if $m = n - 1$ and $s_2 = 1/(n-1)$, i.e., $x^*$ is a permutation of $u_{n-1}$.
+\item If $m = n$, the KKT conditions for $h(t) = t^3 - \frac{2n-1}{n(n-1)} t^2$ ($h''(t) = 6t - \frac{2(2n-1)}{n(n-1)}$) force $x^*$ to take at most two values $a > b > 0$ with at most one coordinate having $h''(x_k^*) < 0$, so $b$ has multiplicity $1$ and $a = (1 - b)/(n - 1)$ has multiplicity $n - 1$. By the exact factorization (formalized as \texttt{simplex\_kkt\_lower\_factorization})
+\[
+F_L^{(n)}(b, a, \dots, a) = \frac{b(n-2)(nb - 1)^2}{n(n-1)^2} \ge 0,
+\]
+with equality on $b \in [0, 1/n]$ if and only if $b = 0$ ($u_{n-1}$) or $b = 1/n$ ($u_n$).
+\end{itemize}
+
+\emph{Proof of~(b).} Expanding~\eqref{eq:Fq-def} at $q = 3$ with $\sum_{k=1}^n x_k = 1$ gives
+\begin{align*}
+F_3(x; X) &= 120 r_3 \sum_k x_k^3 + 360 r_1 r_2 \left(\sum_k x_k^2 - \sum_k x_k^3\right) + 120 r_1^3 \left(1 - 3\sum_k x_k^2 + 2\sum_k x_k^3\right) \\
+&= 120 r_1^3 + 360 r_1(r_2 - r_1^2)\sum_k x_k^2 + 120(r_3 - 3r_1 r_2 + 2r_1^3)\sum_k x_k^3,
+\end{align*}
+and substituting $2r_1 = \sigma^2$, $12(r_2 - r_1^2) = \kappa_4(X)$, and $120(r_3 - 3r_1 r_2 + 2r_1^3) = \kappa_6(X)$ yields the stated identity. Applying the exact sharp range~\eqref{eq:simplex-range} immediately gives the exact closed forms for $C_{6,n}^*(X)$ and $C_6^*(X) = \inf_{n \ge 2} C_{6,n}^*(X)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main5}]
+\emph{Proof of~(a).} This follows directly from Lemma~\ref{lem:u-convex}, since
+\[
+\frac{F_q(u_n; X_p) - F_q(u_k; X_p)}{\norm{u_k - u_n}_2^2} = \frac{M_q(n; p) - M_q(k; p)}{1/k - 1/n} \qquad (1 \le k < n);
+\]
+taking $(k, n) = (1, 2)$ gives $V_{2q,2}(X_p)$, and taking $k = n - 1 \to \infty$ gives $H_{2q,\infty}(X_p)$.
+
+\emph{Proof of~(b).} By conditioning on the number of active terms in $Y_2 = (X_{p,1} + X_{p,2})/\sqrt{2}$, we obtain $M_q(2; p) = p^{1-q}[2^{1-q}(1-p) + 2^{q-1}p]$ and $M_q(1; p) = p^{1-q}$, yielding the stated closed form for $V_{2q,2}(X_p)$. Write $u = 1/p \in [1, 3)$. Then $H_{2q,\infty}(X_{1/u}) = \frac{(2q)!}{3\cdot 2^{q+1}(q-2)!}(3 - u)$ is strictly decreasing from $H_{2q,\infty}(\eps) > 2^q - 2$ at $u = 1$ to $0$ at $u = 3$. Meanwhile,
+\[
+V_{2q,2}(X_{1/u}) = u^{q-2}\Big[(2^q - 2^{2-q}) - (2 - 2^{2-q}) u\Big]
+\]
+equals $2^q - 2$ at $u = 1$ and $3^{q-2}(2^q - 6 + 2^{3-q}) > 0$ at $u = 3$ (for every $q \ge 3$). Differentiating $\log(V_{2q,2}(X_{1/u})/(3 - u))$ on $[1, 3)$ yields
+\[
+\frac{d}{du}\log\frac{V_{2q,2}(X_{1/u})}{3-u} = \frac{q-2}{u} + \frac{1}{3-u} - \frac{2 - 2^{2-q}}{(2^q - 6 + 2^{3-q}) + (2 - 2^{2-q})(3 - u)} > \frac{1}{3-u} - \frac{1}{3-u} = 0
+\]
+for all $q \ge 3$ and $u \in [1, 3)$, because $2^q - 6 + 2^{3-q} > 0$. Hence $V_{2q,2}/H_{2q,\infty}$ is strictly increasing in $u \in [1, 3)$ from $< 1$ to $+\infty$, giving a unique crossing $p_*(2q) \in (1/3, 1)$.
+
+\emph{Proof of~(c).} For $q = 3$, Theorem~\ref{thm:main4}(b) gives $C_6^*(X_p) = \min\{V_{6,2}(X_p), H_{6,\infty}(X_p)\}$ directly because $V_{6,2}(X_p) = -15\sigma^2\kappa_4(X_p) - \frac{3}{2}\kappa_6(X_p)$ and $H_{6,\infty}(X_p) = -15\sigma^2\kappa_4(X_p)$; the crossing $\kappa_6(X_p) = p^{-2} - 15p^{-1} + 30 = 0$ solves to $p_c(6) = (15 + \sqrt{105})/60$.
+
+For $q = 4$, setting $z = 1/k$ and $u = 1/p \in [1, 3)$ in~\eqref{eq:Fq-def} with $r_0 = 1$, $r_1 = 1/2$, $r_2 = u/12$, $r_3 = u^2/120$, $r_4 = u^3/1680$ yields the exact cubic polynomial in $z$ (verified in exact $\Q$ in Certificate~C05):
+\[
+M_4(k; 1/u) = 105 + c_1(u) z + c_2(u) z^2 + c_3(u) z^3,
+\]
+where $-c_1(u) = 210(3 - u) = H_{8,\infty}(X_{1/u})$, $-c_2(u) = -21(3u^2 - 30u + 55)$, and $-c_3(u) = -u^3 + 63u^2 - 420u + 630$. For any $1 \le k < n$, setting $a = 1/k$ and $b = 1/n$ (so $0 < b < a \le 1$, $b \le 1/2$, and either $a = 1$ or $a \le 1/2$), the discrete slope is
+\[
+S(a, b; u) := \frac{M_4(n; 1/u) - M_4(k; 1/u)}{a - b} = (-c_1) + (-c_2)(a + b) + (-c_3)(a^2 + ab + b^2).
+\]
+Notice $V_{8,2}(X_{1/u}) = S(1, 1/2; u) = (-c_1) + \frac{3}{2}(-c_2) + \frac{7}{4}(-c_3)$, so
+\[
+4\big(V_{8,2}(X_{1/u}) - H_{8,\infty}(X_{1/u})\big) = 6(-c_2) + 7(-c_3) = -7(u^3 - 9u^2 - 120u + 360) =: -7 Q_8(u).
+\]
+On $[1, 3]$, $Q_8'(u) = 3u^2 - 18u - 120 < 0$, $Q_8(1) = 232 > 0$, and $Q_8(3) = -54 < 0$, so $Q_8$ has a unique root $u_* \in (1, 3)$, bracketed in exact $\Q$ by \texttt{lazy\_rad\_p8\_cubic\_bracket} as $u_* \in (2.632314910, 2.632314911)$.
+
+For every admissible pair $(a, b) = (1/k, 1/n)$ ($1 \le k < n$):
+\begin{itemize}
+\item First, $\frac{a^2 + ab + b^2}{a + b} \le \frac{7}{6}$ (if $a \le 1/2$, $\frac{a^2+ab+b^2}{a+b} \le a \le 1/2 < 7/6$; if $a = 1$ and $b \le 1/2$, $\frac{1+b+b^2}{1+b} = 1 + \frac{b^2}{1+b} \le 1 + \frac{1/4}{3/2} = \frac{7}{6}$).
+\item Second, for $(a, b) \neq (1, 1/2)$, $a + b < 3/2$ and the ratio $R(a, b) := \frac{7/4 - (a^2 + ab + b^2)}{3/2 - (a + b)}$ satisfies $\frac{7}{6} \le R(a, b) \le 2$. Indeed, $R(a, b) \ge 7/6 \iff \frac{a^2+ab+b^2}{a+b} \le 7/6$, while $R(a, b) \le 2 \iff 4(a^2 + ab + b^2 - 2a - 2b + 5/4) \ge 0$, which equals $(2b - 1)^2 \ge 0$ when $a = 1$ (\texttt{lazy\_rad\_p8\_boundary\_square}) and equals $(x + y) + x^2 + xy + y^2 \ge 0$ with $x = 1 - 2a \ge 0$, $y = 1 - 2b \ge 0$ when $a, b \le 1/2$ (\texttt{lazy\_rad\_p8\_sos\_identity}).
+\end{itemize}
+We now conclude in both regimes of $u \in [1, 3)$:
+\begin{enumerate}
+\item If $u \in [u_*, 3)$, then $V_{8,2} \ge H_{8,\infty}$, $-c_3(u) < 0$ (since $(-c_3)'(u) = -3u^2 + 126u - 420 < 0$ on $[1, 3]$ and $-c_3(2.5) = -41.875 < 0$), and $(-c_2) + \frac{7}{6}(-c_3) = -\frac{7}{6} Q_8(u) \ge 0$. Hence
+\[
+S(a, b; u) - H_{8,\infty} = (a + b)\left[(-c_2) + (-c_3)\frac{a^2 + ab + b^2}{a + b}\right] \ge (a + b)\left[(-c_2) + \frac{7}{6}(-c_3)\right] \ge 0.
+\]
+\item If $u \in [1, u_*]$, then $V_{8,2} \le H_{8,\infty}$, so $(-c_2) + \frac{7}{6}(-c_3) \le 0$. Moreover, $W_8(u) := (-c_2) + 2(-c_3) = -2u^3 + 63u^2 - 210u + 105 \le -12 < 0$ on all of $[1, 3]$ (proved in Lean~4 as \texttt{lazy\_rad\_p8\_w8\_negative}). Because $R(a, b) \in [7/6, 2]$ lies in the convex hull of $\{7/6, 2\}$ where the affine function $\lambda \mapsto (-c_2) + \lambda(-c_3)$ is nonpositive at both endpoints, we have $(-c_2) + R(a, b)(-c_3) \le 0$, and therefore
+\[
+S(a, b; u) - V_{8,2} = -\left(\frac{3}{2} - a - b\right)\big[(-c_2) + R(a, b)(-c_3)\big] \ge 0.
+\]
+\end{enumerate}
+Combining both regimes with part~(a) establishes $C_8^*(X_p) = \min\{V_{8,2}(X_p), H_{8,\infty}(X_p)\}$ for every $p \in (1/3, 1]$.
+\end{proof}
+
+\section{Five-Layer Machine Verification and Formalization}\label{sec:verify}
+
+All theoretical results and computational certificates in this paper are independently verified across five layers in the public MIT-licensed companion repository \url{https://github.com/lluiseriksson/chavez-sheng-diagonal-stability}:
+\begin{enumerate}
+\item \emph{Zero-float exact-$\Q$ verifier} (\texttt{verify/verify\_zero\_float.py}): self-audits its abstract syntax tree to \texttt{AST\_AUDIT=(0, 0, 0)} (zero float literals, zero float calls, zero float libraries) and certifies \texttt{C01} through \texttt{C05} in exact rational arithmetic, with certificate bundle SHA-256
+\begin{center}
+\footnotesize\texttt{dea42aa786d9ed8d8cfd064f916aadaee750c9c8fca6a0ae33aa50d47592bcea}.
+\end{center}
+\item \emph{50-digit high-precision audit} (\texttt{verify/hp\_check.py}): confirms all critical constants,
+\begin{align*}
+p_c(6) &= 0.4207825127659933\ldots, \\
+p_c(8) &= 0.3798937566813795\ldots, \\
+p_*(10) &= 0.3555957333801362\ldots,
+\end{align*}
+together with scale-mixture local Hessians, Rademacher sharp constants, and zero-kurtosis collapse to $50$ decimal digits (\texttt{HP\_ALL\_PASS}).
+\item \emph{Adversarial test suite} (\texttt{verify/test\_chavez\_sheng.py}): 39 tests passing under \texttt{pytest -W error}, including negative controls verifying the failure of unqualified Conjecture~5.1 at $r_2 = r_1^2$, strict failure when any sharp constant is perturbed upward, asymptotic attainment of $10/3$ in~\eqref{eq:exp-signed-p4}, and violation of~\eqref{eq:simplex-range} outside the simplex.
+\item \emph{Constructive pure-\texttt{Init} Lean~4.36.0 formalization} (\texttt{lean/ChavezSheng/Basic.lean}): 23 theorems compiled with \texttt{-DwarningAsError=true}, zero external dependencies (no Mathlib), zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero \texttt{Classical.choice} (all axiom footprints verified by \texttt{ChavezSheng/AuditAxioms.lean} to lie within $\{\texttt{propext}, \texttt{Quot.sound}\}$).
+\item \emph{Automated continuous integration}: GitHub Actions executes all four verification layers cleanly on every commit.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+
+\bibitem{BrazitikosTangTkocz2026}
+S.~Brazitikos, C.~Tang, and T.~Tkocz,
+\emph{Moments of sums of exponentials, beyond CHS},
+preprint, arXiv:2602.03058, 2026.
+
+\bibitem{ChavezSheng2026}
+\'A.~Ch\'avez and S.~Sheng,
+\emph{Stability of Khintchine-type inequalities via log-monotonicity},
+preprint, arXiv:2606.19313, 2026.
+
+\bibitem{DDS2016}
+A.~De, I.~Diakonikolas, and R.~A.~Servedio,
+\emph{A robust Khintchine inequality, and algorithms for computing optimal constants in Fourier analysis and high-dimensional geometry},
+SIAM J.\ Discrete Math.\ \textbf{30} (2016), no.~2, 1058--1094.
+
+\bibitem{EskenazisNayarTkocz2018}
+A.~Eskenazis, P.~Nayar, and T.~Tkocz,
+\emph{Sharp comparison of moments and the log-concave moment problem},
+Adv.\ Math.\ \textbf{334} (2018), 389--416.
+
+\bibitem{Haagerup1981}
+U.~Haagerup,
+\emph{The best constants in the Khintchine inequality},
+Studia Math.\ \textbf{70} (1981), no.~3, 231--283.
+
+\bibitem{Jakimiuk2025}
+J.~Jakimiuk,
+\emph{Stability of Khintchine inequalities with optimal constants between the second and the $p$-th moment for $p \ge 3$},
+preprint, arXiv:2503.07001, 2025.
+
+\bibitem{Khintchine1923}
+A.~Khintchine,
+\emph{\"Uber dyadische Br\"uche},
+Math.\ Z.\ \textbf{18} (1923), 109--116.
+
+\bibitem{MarshallOlkinArnold2011}
+A.~W.~Marshall, I.~Olkin, and B.~C.~Arnold,
+\emph{Inequalities: Theory of Majorization and Its Applications},
+2nd ed., Springer, New York, 2011.
+
+\end{thebibliography}
+
+\end{document}

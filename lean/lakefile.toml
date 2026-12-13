@@ -1,0 +1,6 @@
+name = "ChavezSheng"
+defaultTargets = ["ChavezSheng"]
+
+[[lean_lib]]
+name = "ChavezSheng"
+moreLeanArgs = ["-DwarningAsError=true"]
